@@ -1,0 +1,167 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+enum NivelAlerta{
+CRITICO
+ADVERTNECIA
+INFORMATIVO
+}
+
+class Sensor{
+-id: String
+-tipo: String
+-valor: double
+-ubicacion: String
+-ultimaActualizacion: Date
+
++Sensor(id: String, tipo: String, valor: double, ubicacion: String, ultimaActualizacion: Date)
++getId(): String
++getTipo(): String
++getValor(): double
++setValor(valor: double): void
++getUbicacion(): String
++getUltimaActualizacion(): Date
++setUltimaActualizacion(fecha: Date): void
+}
+
+class Alerta{
+-idSensor: String
+-mensaje: String
+-nivel: NivelAlerta
+-fechaHora: Date
+
++Alerta(idSensor: String, mensaje: String, nivel: NivelAlerta, fechaHora: Date)
++getIdSensor(): String
++getMensaje(): String
++getNivel(): NivelAlerta
++getFechaHora(): Date
+}
+
+class GestorSensores{
+-{static} instancia: GestorSensores
+-sensores: Map<String, Sensor>
+
+-GestorSensores()
++{static}obtenerInstancia(): GestorSensores
++registrarSensor(sensor: Sensor): void
++actualizarValorSensor(idSensor: String, nuevoValor: double): void
++obtenerSensor(idSensor: String): Sensor
++eliminarSensor(idSensor: String): void
++obtenerTodosSensores(): List<Sensor>
++obtenerCantidadSensores(): int
++obtenerSensoresPorTipo(tipo: String): List<Sensor>
++obtenerEstadisticas(): Map<String, Object>
+}
+
+interface SujetoAlerta{
+registrarObservador(observador: ObservadorAlerta): void
+eliminarObservador(observador: ObservadorAlerta): void
+notificarObservadores(alerta: Alerta): void
+}
+
+interface ObservadorAlerta{
+actualizar(alerta: Alerta): void
+obtenerTipoObservador(): String
+}
+
+class NotificadorAlertas{
+-{static} instancia: NotificadorAlertas
+-observadores: List<ObservadorAlerta>
+-estrategia: EstrategiaAnalisis
+
+-NotificadorAlertas()
++{static} obtenerInstancia(): NotificadorAlertas
++verificarYNotificar(sensor: Sensor): void
++registrarObservador(observador: ObservadorAlerta): void
++eliminarObservador(observador: ObservadorAlerta): void
++notificarObservadores(alerta: Alerta): void
++establecerEstrategiaAnalisis(estrategia: EstrategiaAnalisis): void
++obtenerCantidadObservadores(): int
++obtenerObservadores(): List<ObservadorAlerta>
+}
+
+interface EstrategiaAnalisis{
+analizar(sensor: Sensor): Alerta
+}
+
+class EstrategiaAnalisisBasica{
++analizar(sensor: Sensor): Alerta
+}
+
+class EstrategiaAnalisisTemperatura{
++analizar(sensor: Sensor): Alerta
+}
+
+class EstrategiaAnalisisCalidadAire{
++analizar(sensor: Sensor): Alerta
+}
+
+class EstrategiaAnalisisEnergia{
+-{static} UMBRAL_ENERGIA: final double
+
++analizar(sensor: Sensor): Alerta
+}
+
+class EstrategiaAnalisisHumedad{
++analizar(sensor: Sensor): Alerta
+}
+
+class EstrategiaAnalisisVibracion{
++analizar(sensor: Sensor): Alerta
+}
+
+class NotificadorEmail{
++actualizar(alerta: Alerta): void
++obtenerTipoObservador(): String
+}
+
+class NotificadorDashboard{
++actualizar(alerta: Alerta): void
++obtenerTipoObservador(): String
+}
+
+class NotificadorSMS{
++actualizar(alerta: Alerta): void
++obtenerTipoObservador(): String
+}
+
+class RegistradorLogs{
+-logs: List<String>
+
++actualizar(alerta: Alerta): void
++obtenerTipoObservador(): String
++obtenerLogs(): List<String>
+}
+
+class SistemaMonitoreoIoT {
+  + main(String[]): void
+}
+
+GestorSensores --> Sensor : gestiona
+GestorSensores --> NotificadorAlertas : notifica
+
+NotificadorAlertas ..|> SujetoAlerta
+ObservadorAlerta <|.. NotificadorEmail
+ObservadorAlerta <|.. NotificadorDashboard
+ObservadorAlerta <|.. NotificadorSMS
+ObservadorAlerta <|.. RegistradorLogs
+
+NotificadorAlertas --> EstrategiaAnalisis : usa
+EstrategiaAnalisis <|.. EstrategiaAnalisisBasica
+EstrategiaAnalisis <|.. EstrategiaAnalisisTemperatura
+EstrategiaAnalisis <|.. EstrategiaAnalisisVibracion
+EstrategiaAnalisis <|.. EstrategiaAnalisisEnergia
+EstrategiaAnalisis <|.. EstrategiaAnalisisCalidadAire
+EstrategiaAnalisis <|.. EstrategiaAnalisisHumedad
+
+Alerta --> NivelAlerta
+NotificadorAlertas --> Alerta : genera
+ObservadorAlerta --> Alerta : recibe
+
+SistemaMonitoreoIoT --> GestorSensores : usa
+SistemaMonitoreoIoT --> NotificadorAlertas : configura
+SistemaMonitoreoIoT --> Sensor : registra
+SistemaMonitoreoIoT --> EstrategiaAnalisis : cambia estrategia
+SistemaMonitoreoIoT --> ObservadorAlerta : añade observadores
+
+@enduml
