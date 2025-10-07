@@ -1,0 +1,91 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+participant PruebaSistemaIoT as Main
+participant GestorSensores as GS
+participant NotificadorAlertas as NA
+participant NotificadorEmail as Email
+participant NotificadorDashboard as Dashboard
+participant NotificadorSMS as SMS
+participant RegistradorLogs as Logs
+
+U -> Main: (1) Ejecuta main()
+
+Main -> GS: (2) obtenerInstancia()
+GS --> Main: retorna instancia GestorSensores
+
+Main -> NA: (3) obtenerInstancia()
+NA --> Main: retorna instancia NotificadorAlertas
+
+== Registrar Observadores ==
+Main -> NA: (4) registrarObservador(Email)
+NA --> Main: confirmación OK
+Main -> NA: (5) registrarObservador(Dashboard)
+NA --> Main: confirmación OK
+Main -> NA: (6) registrarObservador(SMS)
+NA --> Main: confirmación OK
+Main -> NA: (7) registrarObservador(Logs)
+NA --> Main: confirmación OK
+
+== Registrar Sensores ==
+Main -> GS: (8) registrarSensor(TEMP-001)
+GS --> Main: confirmación OK
+Main -> GS: (9) registrarSensor(VIB-001)
+GS --> Main: confirmación OK
+Main -> GS: (10) registrarSensor(ENER-001)
+GS --> Main: confirmación OK
+
+== Lecturas de Sensores ==
+Main -> GS: (11) actualizarValorSensor("TEMP-001", 45.0)
+GS -> NA: notificar(TEMP-001, 45.0)
+NA -> Email: enviar alerta normal
+NA -> Dashboard: mostrar alerta normal
+NA -> SMS: enviar SMS normal
+NA -> Logs: registrar evento normal
+NA --> GS: confirmación alerta enviada
+GS --> Main: actualización OK
+
+Main -> GS: (12) actualizarValorSensor("TEMP-001", 85.0)
+GS -> NA: notificar(TEMP-001 crítico)
+NA -> Email: enviar alerta crítica
+NA -> Dashboard: mostrar alerta crítica
+NA -> SMS: enviar SMS crítico
+NA -> Logs: registrar evento crítico
+NA --> GS: confirmación alerta enviada
+GS --> Main: actualización OK
+
+Main -> GS: (13) actualizarValorSensor("VIB-001", 6.5)
+GS -> NA: notificar(VIB-001 peligroso)
+NA -> Observadores: difundir alerta
+NA --> GS: confirmación alerta enviada
+GS --> Main: actualización OK
+
+== Cambio Estrategia Vibración ==
+Main -> NA: (14) establecerEstrategiaAnalisis(Vibración)
+NA --> Main: estrategia cambiada
+
+Main -> GS: (15) actualizarValorSensor("VIB-001", 3.5)
+GS -> NA: notificar con estrategia vibración
+NA -> Observadores: difundir alerta ajustada
+NA --> GS: confirmación alerta enviada
+GS --> Main: actualización OK
+
+== Cambio Estrategia Energía ==
+Main -> NA: (16) establecerEstrategiaAnalisis(Energía)
+NA --> Main: estrategia cambiada
+
+Main -> GS: (17) actualizarValorSensor("ENER-001", 1200.0)
+GS -> NA: notificar con estrategia energía
+NA -> Observadores: difundir alerta energía
+NA --> GS: confirmación alerta enviada
+GS --> Main: actualización OK
+
+== Estadísticas Finales ==
+Main -> GS: (18) obtenerCantidadSensores()
+GS --> Main: 3
+Main -> NA: (19) obtenerCantidadObservadores()
+NA --> Main: 4
+
+Main -> U: (20) imprime resultados finales
+
+@enduml

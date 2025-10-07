@@ -1,0 +1,98 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+participant SistemaMonitoreoIoT as Main
+participant GestorSensores as GS
+participant NotificadorAlertas as NA
+participant Sensor as S
+participant NotificadorEmail as Email
+participant NotificadorDashboard as Dashboard
+participant NotificadorSMS as SMS
+participant RegistradorLogs as Logs
+
+U -> Main: (1) Ejecuta main()
+Main -> GS: (2) obtenerInstancia()
+GS --> Main: retorna instancia GestorSensores
+
+== Registrar Sensores ==
+Main -> GS: (3) registrarSensor(S1: temperatura)
+GS --> Main: OK
+Main -> GS: (4) registrarSensor(S2: vibracion)
+GS --> Main: OK
+Main -> GS: (5) registrarSensor(S3: energia)
+GS --> Main: OK
+Main -> GS: (6) registrarSensor(S4: humedad)
+GS --> Main: OK
+Main -> GS: (7) registrarSensor(S5: calidad_aire)
+GS --> Main: OK
+
+== Configurar Observadores ==
+Main -> NA: (8) obtenerInstancia()
+NA --> Main: retorna instancia NotificadorAlertas
+Main -> NA: (9) registrarObservador(Email)
+NA --> Main: OK
+Main -> NA: (10) registrarObservador(Dashboard)
+NA --> Main: OK
+Main -> NA: (11) registrarObservador(SMS)
+NA --> Main: OK
+Main -> NA: (12) registrarObservador(Logs)
+NA --> Main: OK
+
+== Estrategia Temperatura ==
+Main -> NA: (13) establecerEstrategiaAnalisis(Temperatura)
+NA --> Main: estrategia cambiada
+Main -> GS: (14) actualizarValorSensor("S1", 85.0)
+GS -> NA: notificar crítico
+NA -> Observadores: alerta CRÍTICA
+GS --> Main: actualización OK
+Main -> GS: (15) actualizarValorSensor("S1", 65.0)
+GS -> NA: notificar advertencia
+NA -> Observadores: alerta ADVERTENCIA
+GS --> Main: actualización OK
+
+== Estrategia Vibración ==
+Main -> NA: (16) establecerEstrategiaAnalisis(Vibración)
+NA --> Main: estrategia cambiada
+Main -> GS: (17) actualizarValorSensor("S2", 4.0)
+GS -> NA: notificar advertencia
+NA -> Observadores: alerta ADVERTENCIA
+GS --> Main: actualización OK
+Main -> GS: (18) actualizarValorSensor("S2", 6.5)
+GS -> NA: notificar crítico
+NA -> Observadores: alerta CRÍTICA
+GS --> Main: actualización OK
+
+== Estrategia Energía ==
+Main -> NA: (19) establecerEstrategiaAnalisis(Energía)
+NA --> Main: estrategia cambiada
+Main -> GS: (20) actualizarValorSensor("S3", 1200.0)
+GS -> NA: notificar advertencia
+NA -> Observadores: alerta ADVERTENCIA
+GS --> Main: actualización OK
+
+== Estrategia Humedad ==
+Main -> NA: (21) establecerEstrategiaAnalisis(Humedad)
+NA --> Main: estrategia cambiada
+Main -> GS: (22) actualizarValorSensor("S4", 15.0)
+GS -> NA: notificar baja
+NA -> Observadores: alerta BAJA
+GS --> Main: actualización OK
+Main -> GS: (23) actualizarValorSensor("S4", 85.0)
+GS -> NA: notificar excesiva
+NA -> Observadores: alerta EXCESIVA
+GS --> Main: actualización OK
+
+== Estrategia Calidad Aire ==
+Main -> NA: (24) establecerEstrategiaAnalisis(CalidadAire)
+NA --> Main: estrategia cambiada
+Main -> GS: (25) actualizarValorSensor("S5", 250.0)
+GS -> NA: notificar crítico
+NA -> Observadores: alerta CRÍTICA
+GS --> Main: actualización OK
+
+== Estadísticas ==
+Main -> GS: (26) obtenerEstadisticas()
+GS --> Main: {sensores=5, observadores=4, eventosProcesados=N}
+Main -> U: (27) imprime estadísticas finales
+
+@enduml
